@@ -1,8 +1,9 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>توقعات المباريات المباشرة</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>توقعات المباريات</title>
 <script src="https://telegram.org"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
@@ -135,3 +136,4 @@ function render(){
     return `<div class="card">
       <div class="m-top"><span>🔴 مباشر: ${m.min}' (${sec}ث)</span><span>تحديث لحظي</span></div>
       <div class="teams"><span>${m.h}</span><span style="color:#fde047;font-size:17px">${m.sh} - ${m.sa}</span><span>${m.a}</span></div>
+      <div class="stats-mini"><span>🚩 ركنيات: ${m.cor}</span><span>🟨 إنذارات: ${m.crd}</span><span>🟥 طرد: ${m.red}</span><span>🎯 تسديدات: ${m.sht}</span></div>
