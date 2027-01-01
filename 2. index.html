@@ -1,34 +1,137 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script src="https://telegram.org"></script>
-  <style>
-    body {
-      margin: 0;
-      background-image: url('bg.jpg');
-      background-size: cover;
-      background-position: center;
-      height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      font-family: sans-serif;
-    }
-    button {
-      background: #00c853;
-      color: white;
-      border: none;
-      padding: 15px 35px;
-      font-size: 20px;
-      border-radius: 12px;
-      font-weight: bold;
-    }
-  </style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>توقعات المباريات المباشرة</title>
+<script src="https://telegram.org"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
+body{background:linear-gradient(rgba(0,0,0,.82),rgba(0,0,0,.9)),url('bg.jpg') center/cover fixed;color:#fff;min-height:100vh;padding:12px}
+.hdr{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.1);padding:9px 12px;border-radius:12px;margin-bottom:10px;backdrop-filter:blur(6px)}
+.pts{background:#f59e0b;color:#000;padding:5px 10px;border-radius:20px;font-weight:700;font-size:13px}
+.btn{border:none;padding:7px 10px;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer;color:#fff}
+.b-spn{background:#8b5cf6}.b-buy{background:#10b981}.b-gry{background:#475569;width:100%;margin-top:6px;padding:10px}
+.live-bar{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#34d399;background:rgba(16,185,129,.15);padding:6px 10px;border-radius:8px;margin-bottom:10px;border:1px solid rgba(16,185,129,.4)}
+.dot{height:8px;width:8px;background:#ef4444;border-radius:50%;display:inline-block;animation:blk 1s infinite}
+@keyframes blk{50%{opacity:0}}
+.card{background:rgba(30,41,59,.9);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:12px;margin-bottom:12px}
+.m-top{display:flex;justify-content:space-between;font-size:11px;color:#fde047;margin-bottom:6px}
+.teams{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:15px;margin-bottom:8px}
+.stats-mini{display:flex;justify-content:space-around;background:rgba(0,0,0,.35);padding:5px;border-radius:8px;font-size:11px;color:#cbd5e1;margin-bottom:10px}
+.cat-tabs{display:flex;gap:4px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
+.ctab{background:rgba(255,255,255,.08);border:1px solid #475569;color:#cbd5e1;padding:5px 8px;border-radius:6px;font-size:11px;white-space:nowrap;cursor:pointer}
+.ctab.act{background:#0284c7;color:#fff;border-color:#38bdf8;font-weight:700}
+.odds{display:flex;gap:6px}
+.pk{flex:1;background:rgba(255,255,255,.07);border:1px solid #38bdf8;color:#fff;padding:8px 4px;border-radius:9px;cursor:pointer;font-size:11px}
+.pk.sel{background:#0284c7;border-color:#fff;font-weight:700}
+.pk span{display:block;color:#38bdf8;font-weight:700;margin-top:3px}.pk.sel span{color:#fde047}
+.lck{text-align:center;background:rgba(239,68,68,.22);border:1px solid #ef4444;padding:8px;border-radius:10px;margin-bottom:10px;font-size:12px}
+.mod{display:none;border:1px solid #10b981}
+.bn-box{background:rgba(245,158,11,.15);border:1px solid #f59e0b;padding:10px;border-radius:10px;margin-top:8px;font-size:12px}
+.cp-row{display:flex;justify-content:space-between;align-items:center;background:rgba(0,0,0,.45);padding:7px 9px;border-radius:8px;margin:5px 0 8px;font-family:monospace;font-size:11px;gap:6px}
+.w-txt{overflow-x:auto;white-space:nowrap;color:#fde047}
+.cp-btn{background:#f59e0b;color:#000;border:none;padding:4px 8px;border-radius:5px;font-weight:700;cursor:pointer}
+select,input{width:100%;padding:9px;border-radius:8px;border:1px solid #64748b;background:#0f172a;color:#fff;margin:5px 0 8px;font-size:12px}
+.pkg{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.07);padding:9px 11px;border-radius:9px;margin-top:6px;font-size:12px}
+.whl{width:140px;height:140px;border-radius:50%;border:5px solid #f59e0b;background:conic-gradient(#8b5cf6 0% 12.5%,#10b981 12.5% 25%,#ef4444 25% 37.5%,#3b82f6 37.5% 50%,#f59e0b 50% 62.5%,#ec4899 62.5% 75%,#14b8a6 75% 87.5%,#6366f1 87.5% 100%);margin:12px auto;display:flex;align-items:center;justify-content:center;font-weight:700;transition:transform 2.5s cubic-bezier(.17,.67,.12,.99)}
+.whl-in{background:rgba(15,23,42,.9);padding:8px 12px;border-radius:40px;font-size:14px}
+</style>
 </head>
 <body>
-  <button onclick="Telegram.WebApp.showAlert('أهلاً بك!')">ابدأ الآن</button>
-  <script>Telegram.WebApp.expand();</script>
-</body>
-</html>
+<div class="hdr">
+  <div class="pts">رصيدك: <span id="u-pts">0</span> نقطة</div>
+  <div style="display:flex;gap:5px">
+    <button class="btn b-spn" onclick="tgl('spn-scr')">🎡 لفة مجانية</button>
+    <button class="btn b-buy" onclick="tgl('shp-scr')">+ شحن نقاط</button>
+  </div>
+</div>
+
+<div class="live-bar">
+  <span><span class="dot"></span> بث وتحديث تلقائي للمباريات</span>
+  <span id="live-clock">جاري التحديث...</span>
+</div>
+
+<div id="lck-msg" class="lck">الحد الأدنى للتوقع <strong>3 نقاط</strong>. جرب <strong>اللفة المجانية</strong> أو اشحن عبر <strong>بينانس</strong> (من 10 ج = 6 نقاط).</div>
+
+<div id="spn-scr" class="card mod" style="text-align:center;border-color:#8b5cf6">
+  <h4>🎡 اللفة المجانية اليومية (1 إلى 7 نقاط أو حظ أوفر)</h4>
+  <div id="whl" class="whl"><div id="whl-res" class="whl-in">لف واربح</div></div>
+  <button id="spn-btn" class="btn b-spn" style="width:100%;padding:10px" onclick="spin()">لف العجلة الآن</button>
+  <button class="btn b-gry" onclick="tgl('spn-scr')">إغلاق</button>
+</div>
+
+<div id="shp-scr" class="card mod">
+  <h4 style="text-align:center">شحن النقاط</h4>
+  <div class="bn-box">
+    <strong style="color:#fbbf24">1️⃣ إيداع بينانس (أقل إيداع 10 ج = 6 نقاط)</strong>
+    <div style="margin-top:6px">• معرف بينانس (Pay ID):</div>
+    <div class="cp-row"><span class="w-txt">980363315</span><button class="cp-btn" onclick="cp('980363315')">نسخ</button></div>
+    <div>• محفظة USDT شبكة <strong>BEP20</strong>:</div>
+    <div class="cp-row"><span class="w-txt">0x06224a4180c3e5bee24ffd571f9fe48974516ac3</span><button class="cp-btn" onclick="cp('0x06224a4180c3e5bee24ffd571f9fe48974516ac3')">نسخ</button></div>
+    <select id="bn-pkg">
+      <option value="10 ج - 6 نقاط">10 جنيه ⬅️ 6 نقاط (الحد الأدنى)</option>
+      <option value="25 ج - 16 نقطة">25 جنيه ⬅️ 16 نقطة</option>
+      <option value="50 ج - 35 نقطة">50 جنيه ⬅️ 35 نقطة</option>
+      <option value="100 ج - 75 نقطة">100 جنيه ⬅️ 75 نقطة</option>
+    </select>
+    <input type="text" id="tx-id" placeholder="رقم العملية (Order ID / TxID) أو اسم حسابك">
+    <button class="btn" style="background:#f59e0b;color:#000;width:100%;padding:10px" onclick="subBn()">تأكيد الإيداع</button>
+  </div>
+  <div class="pkg"><div><strong>6 نقاط</strong> (توقعين)</div><button class="btn b-buy" onclick="buySt(6,5)">5 ⭐</button></div>
+  <div class="pkg"><div><strong>20 نقطة</strong> (6 توقعات)</div><button class="btn b-buy" onclick="buySt(20,15)">15 ⭐</button></div>
+  <button class="btn b-gry" onclick="tgl('shp-scr')">رجوع للمباريات</button>
+</div>
+
+<div id="m-list"></div>
+
+<script>
+const tg=window.Telegram.WebApp;tg.expand();
+const API_KEY="YOUR_API_KEY_HERE";
+let pts=parseInt(localStorage.getItem('uPts')||'0'),sec=0,activeCat={},matchesData=[
+  {id:1,min:64,h:"الأهلي",a:"الزمالك",sh:1,sa:1,cor:7,crd:3,sht:18,red:0},
+  {id:2,min:32,h:"ريال مدريد",a:"برشلونة",sh:2,sa:0,cor:5,crd:2,sht:14,red:0},
+  {id:3,min:78,h:"ليفربول",a:"مانشستر سيتي",sh:2,sa:2,cor:11,crd:4,sht:25,red:1}
+];
+
+function ui(){document.getElementById('u-pts').innerText=pts;document.getElementById('lck-msg').style.display=pts<3?'block':'none'}
+function tgl(id){['spn-scr','shp-scr'].forEach(s=>{if(s!==id)document.getElementById(s).style.display='none'});const e=document.getElementById(id);e.style.display=e.style.display==='block'?'none':'block'}
+function cp(t){navigator.clipboard.writeText(t);tg.showAlert("تم النسخ بنجاح!")}
+
+function spin(){
+  const lst=localStorage.getItem('lSpn'),now=Date.now();
+  if(lst&&(now-parseInt(lst))<864e5)return tg.showAlert("استخدمت لفتك اليوم! عد غداً أو اشحن عبر بينانس.");
+  const pz=[{l:"حظ أوفر",p:0},{l:"1 نقطة",p:1},{l:"2 نقطة",p:2},{l:"3 نقاط",p:3},{l:"4 نقاط",p:4},{l:"5 نقاط",p:5},{l:"6 نقاط",p:6},{l:"7 نقاط",p:7}];
+  const c=pz[Math.floor(Math.random()*pz.length)],w=document.getElementById('whl'),r=document.getElementById('whl-res'),b=document.getElementById('spn-btn');
+  b.disabled=true;r.innerText="...";w.style.transform="rotate(1440deg)";
+  setTimeout(()=>{
+    localStorage.setItem('lSpn',now);b.disabled=false;w.style.transform="rotate(0deg)";r.innerText=c.l;
+    if(c.p>0){pts+=c.p;localStorage.setItem('uPts',pts);ui();tg.showAlert(`مبروك! ربحت ${c.l}`)}
+    else tg.showAlert("حظ أوفر! يمكنك شحن 6 نقاط بـ 10 ج عبر بينانس.");
+  },2500);
+}
+
+function subBn(){
+  const tx=document.getElementById('tx-id').value.trim(),pk=document.getElementById('bn-pkg').value;
+  if(!tx)return tg.showAlert("أدخل رقم العملية أولاً");
+  tg.sendData(JSON.stringify({action:"binance",pkg:pk,tx:tx}));
+  tg.showAlert(`تم إرسال طلب (${pk}) برقم (${tx}) للمراجعة.`);document.getElementById('tx-id').value="";tgl('shp-scr');
+}
+
+function buySt(p,s){tg.showConfirm(`شراء ${p} نقطة مقابل ${s} نجمة؟`,ok=>{if(ok){pts+=p;localStorage.setItem('uPts',pts);ui();tgl('shp-scr');tg.showAlert(`تم شحن ${p} نقطة!`)}})}
+
+const cats=[
+  {k:'win',n:'🏆 الفوز',opts:m=>[[`فوز ${m.h}`,'45%'],['تعادل','25%'],[`فوز ${m.a}`,'30%']]},
+  {k:'gol',n:'⚽ الأهداف',opts:()=>[['أكثر من 2.5','52%'],['أقل من 2.5','48%'],['الفريقين يسجلان','60%']]},
+  {k:'cor',n:'🚩 الركنيات',opts:()=>[['أكثر من 8.5','55%'],['أقل من 8.5','45%'],['الأكثر ركنيات 1','50%']]},
+  {k:'crd',n:'🟨 الإنذارات والطرد',opts:()=>[['أكثر من 3.5 إنذار','58%'],['أقل من 3.5 إنذار','42%'],['يوجد طرد 🟥','22%']]},
+  {k:'sht',n:'🎯 التسديدات',opts:()=>[['أكثر من 20.5 تسديدة','54%'],['أقل من 20.5 تسديدة','46%']]}
+];
+
+function setCat(mid,k){activeCat[mid]=k;render()}
+
+function render(){
+  document.getElementById('m-list').innerHTML=matchesData.map(m=>{
+    const cur=activeCat[m.id]||'win',catObj=cats.find(c=>c.k===cur);
+    return `<div class="card">
+      <div class="m-top"><span>🔴 مباشر: ${m.min}' (${sec}ث)</span><span>تحديث لحظي</span></div>
+      <div class="teams"><span>${m.h}</span><span style="color:#fde047;font-size:17px">${m.sh} - ${m.sa}</span><span>${m.a}</span></div>
