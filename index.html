@@ -4,13 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>توقعات المباريات</title>
-<script src="https://telegram.org"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
 body{background:linear-gradient(rgba(0,0,0,.84),rgba(0,0,0,.92)),url('bg.jpg') center/cover fixed;color:#fff;min-height:100vh;padding:12px}
 .hdr{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.1);padding:9px 10px;border-radius:12px;margin-bottom:10px;gap:4px}
 .pts{background:#f59e0b;color:#000;padding:5px 9px;border-radius:20px;font-weight:700;font-size:12px;white-space:nowrap}
-.nav{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.nav{display:flex;gap:4px}
 .btn{border:none;padding:6px 8px;border-radius:8px;font-weight:700;font-size:11px;cursor:pointer;color:#fff}
 .b-spn{background:#8b5cf6}.b-dep{background:#10b981}.b-wth{background:#ef4444}.b-gry{background:#475569;width:100%;margin-top:6px;padding:10px;font-size:13px}
 .live-bar{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#34d399;background:rgba(16,185,129,.15);padding:6px 10px;border-radius:8px;margin-bottom:10px;border:1px solid rgba(16,185,129,.4)}
@@ -47,11 +46,14 @@ select,input{width:100%;padding:9px;border-radius:8px;border:1px solid #64748b;b
     <button class="btn b-wth" id="open-wth">💸 سحب</button>
   </div>
 </div>
+
 <div class="live-bar">
-  <span>🔴 تحديث تلقائي للمباريات العالمية</span>
+  <span>🔴 تحديث تلقائي للمباريات</span>
   <span id="live-clock">جاري التحميل...</span>
 </div>
+
 <div id="lck-msg" class="lck">الحد الأدنى للتوقع <strong>3 نقاط</strong>. جرب <strong>اللفة المجانية</strong> أو ادخل على <strong>+ إيداع</strong> (تبدأ من 10 ج = 6 نقاط).</div>
+
 <div id="spn-scr" class="card mod" style="text-align:center;border-color:#8b5cf6">
   <h4>🎡 اللفة المجانية اليومية (1 إلى 7 نقاط أو حظ أوفر)</h4>
   <div id="whl" class="whl"><div id="whl-res" class="whl-in">لف واربح</div></div>
@@ -96,9 +98,8 @@ select,input{width:100%;padding:9px;border-radius:8px;border:1px solid #64748b;b
 </div>
 
 <div id="m-list"></div>
+
 <script>
-var tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
-if(tg) tg.expand();
 var pts = parseInt(localStorage.getItem('uPts') || '0');
 var sec = 0, activeCat = {}, userPicks = {}, currentTab = 'live';
 var liveMatches = [], upcomingMatches = [];
@@ -111,16 +112,18 @@ var cats = [
   {k:'sht', n:'🎯 التسديدات', opts: function(){ return [['أكثر من 20.5 تسديدة','54%'],['أقل من 20.5 تسديدة','46%']]; }}
 ];
 
-function msg(t){ if(tg && tg.showAlert) tg.showAlert(t); else alert(t); }
+function msg(t){ alert(t); }
 function ui(){
   document.getElementById('u-pts').innerText = pts;
   document.getElementById('lck-msg').style.display = pts < 3 ? 'block' : 'none';
 }
 function tgl(id){
-  ['spn-scr','dep-scr','wth-scr'].forEach(function(s){ if(s !== id) document.getElementById(s).style.display = 'none'; });
+  var arr = ['spn-scr','dep-scr','wth-scr'];
+  for(var i=0; i<arr.length; i++){ if(arr[i] !== id) document.getElementById(arr[i]).style.display = 'none'; }
   var e = document.getElementById(id);
   e.style.display = (e.style.display === 'block') ? 'none' : 'block';
 }
+
 document.getElementById('open-spin').onclick = function(){ tgl('spn-scr'); };
 document.getElementById('close-spin').onclick = function(){ tgl('spn-scr'); };
 document.getElementById('open-dep').onclick = function(){ tgl('dep-scr'); };
@@ -144,155 +147,3 @@ document.getElementById('spn-btn').onclick = function(){
   }, 2500);
 };
 
-document.getElementById('sub-dep').onclick = function(){
-  var tx = document.getElementById('tx-id').value.trim(), pk = document.getElementById('bn-pkg').value;
-  if(!tx){ msg("أدخل رقم العملية أولاً"); return; }
-  if(tg) tg.sendData(JSON.stringify({action:"deposit", pkg:pk, tx:tx}));
-  msg("تم إرسال طلب الإيداع (" + pk + ") برقم (" + tx + "). ستُضاف النقاط فور المراجعة.");
-  document.getElementById('tx-id').value = ""; tgl('dep-scr');
-};
-
-document.getElementById('sub-wth').onclick = function(){
-  var wPts = parseInt(document.getElementById('wth-pts').value || '0');
-  var acc = document.getElementById('wth-acc').value.trim();
-  var mth = document.getElementById('wth-method').value;
-  if(wPts < 30){ msg("الحد الأدنى للسحب هو 30 نقطة."); return; }
-  if(wPts > pts){ msg("رصيدك الحالي لا يكفي لسحب هذا العدد من النقاط."); return; }
-  if(!acc){ msg("أدخل بيانات الحساب أو المحفظة لاستلام الأرباح."); return; }
-  pts -= wPts; localStorage.setItem('uPts', pts); ui();
-  if(tg) tg.sendData(JSON.stringify({action:"withdraw", method:mth, points:wPts, account:acc}));
-  msg("تم خصم " + wPts + " نقطة وإرسال طلب السحب عبر (" + mth + ") بنجاح!");
-  document.getElementById('wth-pts').value = ""; document.getElementById('wth-acc').value = ""; tgl('wth-scr');
-};
-
-function makeEl(tag, cls, txt){
-  var el = document.createElement(tag);
-  if(cls) el.className = cls;
-  if(txt !== undefined) el.innerText = txt;
-  return el;
-}
-
-async function fetchRealMatches(){
-  var leagues = ['eng.1','esp.1','ita.1','ger.1','fra.1','uefa.champions','afc.champions','caf.champions','egy.1','sau.1'];
-  var tempLive = [], tempUp = [];
-  for(var i=0; i<leagues.length; i++){
-    try {
-      var res = await fetch("https://espn.com" + leagues[i] + "/scoreboard");
-      var data = await res.json();
-      if(data && data.events){
-        data.events.forEach(function(ev){
-          var comp = ev.competitions[0];
-          var st = ev.status.type.state;
-          if(st === 'in' || st === 'pre'){
-            var hTeam = comp.competitors[0], aTeam = comp.competitors[1];
-            var item = {
-              id: ev.id,
-              isLive: (st === 'in'),
-              league: data.leagues[0].name,
-              time: (st === 'in') ? ev.status.displayClock : new Date(ev.date).toLocaleString('ar-EG', {weekday:'short', hour:'2-digit', minute:'2-digit'}),
-              h: hTeam.team.shortDisplayName || hTeam.team.name,
-              a: aTeam.team.shortDisplayName || aTeam.team.name,
-              sh: (st === 'in') ? hTeam.score : "-",
-              sa: (st === 'in') ? aTeam.score : "-",
-              cor: 4, crd: 2, sht: 9, red: 0
-            };
-            if(st === 'in') tempLive.push(item);
-            else tempUp.push(item);
-          }
-        });
-      }
-    } catch(e){}
-  }
-  liveMatches = tempLive;
-  upcomingMatches = tempUp;
-  if(liveMatches.length === 0 && upcomingMatches.length > 0 && currentTab === 'live'){ currentTab = 'up'; }
-  render();
-}
-
-function render(){
-  var list = document.getElementById('m-list');
-  list.innerHTML = '';
-  var switchRow = makeEl('div', 'cat-tabs');
-  switchRow.style.marginBottom = '12px';
-
-  var btnLive = makeEl('button', 'ctab' + (currentTab === 'live' ? ' act' : ''), '🔴 مباشر الآن (' + liveMatches.length + ')');
-  btnLive.style.flex = '1'; btnLive.style.padding = '9px';
-  btnLive.onclick = function(){ currentTab = 'live'; render(); };
-
-  var btnUp = makeEl('button', 'ctab' + (currentTab === 'up' ? ' act' : ''), '📅 المباريات القادمة (' + upcomingMatches.length + ')');
-  btnUp.style.flex = '1'; btnUp.style.padding = '9px';
-  btnUp.onclick = function(){ currentTab = 'up'; render(); };
-
-  switchRow.appendChild(btnLive);
-  switchRow.appendChild(btnUp);
-  list.appendChild(switchRow);
-
-  var arr = (currentTab === 'live') ? liveMatches : upcomingMatches;
-  if(arr.length === 0){
-    var empty = makeEl('div', 'card', currentTab === 'live' ? 'لا توجد مباريات مباشرة حالياً، اضغط على (المباريات القادمة) بالأعلى.' : 'جاري تحديث جدول المباريات القادمة...');
-    empty.style.textAlign = 'center';
-    list.appendChild(empty);
-    return;
-  }
-
-  for(var i=0; i<arr.length; i++){
-    (function(m){
-      var card = makeEl('div', 'card');
-      var mTop = makeEl('div', 'm-top');
-      mTop.appendChild(makeEl('span', '', m.isLive ? ('🔴 مباشر: ' + m.time + ' (' + sec + 'ث)') : ('🕒 ' + m.time)));
-      mTop.appendChild(makeEl('span', '', m.league));
-      card.appendChild(mTop);
-
-      var teams = makeEl('div', 'teams');
-      teams.appendChild(makeEl('span', 't-name', m.h));
-      teams.appendChild(makeEl('span', 'score', m.sh + ' - ' + m.sa));
-      teams.appendChild(makeEl('span', 't-name', m.a));
-      card.appendChild(teams);
-
-      if(m.isLive){
-        var stats = makeEl('div', 'stats-mini');
-        stats.appendChild(makeEl('span', '', '🚩 ركنيات: ' + m.cor));
-        stats.appendChild(makeEl('span', '', '🟨 إنذارات: ' + m.crd));
-        stats.appendChild(makeEl('span', '', '🟥 طرد: ' + m.red));
-        stats.appendChild(makeEl('span', '', '🎯 تسديدات: ' + m.sht));
-        card.appendChild(stats);
-      }
-
-      var cur = activeCat[m.id] || 'win';
-      var tabs = makeEl('div', 'cat-tabs');
-      for(var j=0; j<cats.length; j++){
-        (function(c){
-          var tBtn = makeEl('button', 'ctab' + (cur === c.k ? ' act' : ''), c.n);
-          tBtn.onclick = function(){ activeCat[m.id] = c.k; render(); };
-          tabs.appendChild(tBtn);
-        })(cats[j]);
-      }
-      card.appendChild(tabs);
-
-      var catObj = cats.find(function(c){ return c.k === cur; });
-      var opts = catObj.opts(m);
-      var oddsRow = makeEl('div', 'odds');
-      for(var k=0; k<opts.length; k++){
-        (function(o){
-          var pickKey = m.id + '_' + cur + '_' + o[0];
-          var pBtn = makeEl('button', 'pk' + (userPicks[pickKey] ? ' sel' : ''));
-          pBtn.appendChild(document.createTextNode(o[0]));
-          pBtn.appendChild(makeEl('span', 'pk-odd', o[1]));
-          pBtn.onclick = function(){
-            if(pts < 3){ msg("رصيدك أقل من 3 نقاط! استخدم اللفة المجانية أو ادخل على (+ إيداع)."); tgl('spn-scr'); return; }
-            pts -= 3; localStorage.setItem('uPts', pts); userPicks[pickKey] = true; ui(); render();
-            if(tg) tg.sendData(JSON.stringify({action:"pick", match: m.h + " vs " + m.a, choice: o[0]}));
-            msg("تم خصم 3 نقاط وتسجيل توقعك: " + m.h + " ضد " + m.a + " (" + o[0] + ")");
-          };
-          oddsRow.appendChild(pBtn);
-        })(opts[k]);
-      }
-      card.appendChild(oddsRow);
-      list.appendChild(card);
-    })(arr[i]);
-  }
-}
-
-setInterval(function(){
-  sec++; if(sec >= 60) sec = 0;
-  document.getElementById('live-clock').innerText = new Date().toLocaleTimeString('ar-EG');
