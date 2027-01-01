@@ -39,7 +39,6 @@ select,input{width:100%;padding:9px;border-radius:8px;border:1px solid #64748b;b
 </style>
 </head>
 <body>
-
 <div class="hdr">
   <div class="pts">رصيدك: <span id="u-pts">0</span> نقطة</div>
   <div class="nav">
@@ -48,15 +47,11 @@ select,input{width:100%;padding:9px;border-radius:8px;border:1px solid #64748b;b
     <button class="btn b-wth" id="open-wth">💸 سحب</button>
   </div>
 </div>
-
 <div class="live-bar">
   <span>🔴 تحديث تلقائي للمباريات العالمية</span>
   <span id="live-clock">جاري التحميل...</span>
 </div>
-
 <div id="lck-msg" class="lck">الحد الأدنى للتوقع <strong>3 نقاط</strong>. جرب <strong>اللفة المجانية</strong> أو ادخل على <strong>+ إيداع</strong> (تبدأ من 10 ج = 6 نقاط).</div>
-
-<!-- شاشة اللفة المجانية -->
 <div id="spn-scr" class="card mod" style="text-align:center;border-color:#8b5cf6">
   <h4>🎡 اللفة المجانية اليومية (1 إلى 7 نقاط أو حظ أوفر)</h4>
   <div id="whl" class="whl"><div id="whl-res" class="whl-in">لف واربح</div></div>
@@ -64,7 +59,6 @@ select,input{width:100%;padding:9px;border-radius:8px;border:1px solid #64748b;b
   <button class="btn b-gry" id="close-spin">إغلاق</button>
 </div>
 
-<!-- صفحة الإيداع -->
 <div id="dep-scr" class="card mod">
   <h4 style="text-align:center;color:#34d399">💳 صفحة الإيداع وشحن النقاط</h4>
   <div class="box-in">
@@ -85,7 +79,6 @@ select,input{width:100%;padding:9px;border-radius:8px;border:1px solid #64748b;b
   <button class="btn b-gry" id="close-dep">رجوع للمباريات</button>
 </div>
 
-<!-- صفحة السحب -->
 <div id="wth-scr" class="card mod" style="border-color:#ef4444">
   <h4 style="text-align:center;color:#f87171">💸 صفحة سحب الأرباح</h4>
   <div class="box-in" style="border-color:#ef4444;background:rgba(239,68,68,.12)">
@@ -106,7 +99,6 @@ select,input{width:100%;padding:9px;border-radius:8px;border:1px solid #64748b;b
 <script>
 var tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
 if(tg) tg.expand();
-
 var pts = parseInt(localStorage.getItem('uPts') || '0');
 var sec = 0, activeCat = {}, userPicks = {}, currentTab = 'live';
 var liveMatches = [], upcomingMatches = [];
@@ -129,14 +121,12 @@ function tgl(id){
   var e = document.getElementById(id);
   e.style.display = (e.style.display === 'block') ? 'none' : 'block';
 }
-
 document.getElementById('open-spin').onclick = function(){ tgl('spn-scr'); };
 document.getElementById('close-spin').onclick = function(){ tgl('spn-scr'); };
 document.getElementById('open-dep').onclick = function(){ tgl('dep-scr'); };
 document.getElementById('close-dep').onclick = function(){ tgl('dep-scr'); };
 document.getElementById('open-wth').onclick = function(){ tgl('wth-scr'); };
 document.getElementById('close-wth').onclick = function(){ tgl('wth-scr'); };
-
 document.getElementById('cp-id').onclick = function(){ navigator.clipboard.writeText('980363315'); msg("تم نسخ معرف بينانس: 980363315"); };
 document.getElementById('cp-wal').onclick = function(){ navigator.clipboard.writeText('0x06224a4180c3e5bee24ffd571f9fe48974516ac3'); msg("تم نسخ عنوان محفظة BEP20 بنجاح!"); };
 
@@ -172,8 +162,7 @@ document.getElementById('sub-wth').onclick = function(){
   pts -= wPts; localStorage.setItem('uPts', pts); ui();
   if(tg) tg.sendData(JSON.stringify({action:"withdraw", method:mth, points:wPts, account:acc}));
   msg("تم خصم " + wPts + " نقطة وإرسال طلب السحب عبر (" + mth + ") بنجاح!");
-  document.getElementById('wth-pts').value = ""; document.getElementById('wth-acc').value = "";
-  tgl('wth-scr');
+  document.getElementById('wth-pts').value = ""; document.getElementById('wth-acc').value = ""; tgl('wth-scr');
 };
 
 function makeEl(tag, cls, txt){
@@ -183,9 +172,8 @@ function makeEl(tag, cls, txt){
   return el;
 }
 
-// جلب مباريات اليوم الحقيقية تلقائياً (بدون الحاجة لمفتاح API)
 async function fetchRealMatches(){
-  var leagues = ['eng.1', 'esp.1', 'ita.1', 'ger.1', 'fra.1', 'uefa.champions', 'afc.champions', 'caf.champions'];
+  var leagues = ['eng.1','esp.1','ita.1','ger.1','fra.1','uefa.champions','afc.champions','caf.champions','egy.1','sau.1'];
   var tempLive = [], tempUp = [];
   for(var i=0; i<leagues.length; i++){
     try {
@@ -194,22 +182,19 @@ async function fetchRealMatches(){
       if(data && data.events){
         data.events.forEach(function(ev){
           var comp = ev.competitions[0];
-          var st = ev.status.type.state; // 'in' = مباشر, 'pre' = قادمة, 'post' = انتهت
+          var st = ev.status.type.state;
           if(st === 'in' || st === 'pre'){
             var hTeam = comp.competitors[0], aTeam = comp.competitors[1];
             var item = {
               id: ev.id,
               isLive: (st === 'in'),
               league: data.leagues[0].name,
-              time: (st === 'in') ? ev.status.displayClock : new Date(ev.date).toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit'}),
+              time: (st === 'in') ? ev.status.displayClock : new Date(ev.date).toLocaleString('ar-EG', {weekday:'short', hour:'2-digit', minute:'2-digit'}),
               h: hTeam.team.shortDisplayName || hTeam.team.name,
               a: aTeam.team.shortDisplayName || aTeam.team.name,
               sh: (st === 'in') ? hTeam.score : "-",
               sa: (st === 'in') ? aTeam.score : "-",
-              cor: Math.floor(Math.random()*6)+2,
-              crd: Math.floor(Math.random()*4),
-              sht: Math.floor(Math.random()*12)+4,
-              red: 0
+              cor: 4, crd: 2, sht: 9, red: 0
             };
             if(st === 'in') tempLive.push(item);
             else tempUp.push(item);
@@ -220,17 +205,13 @@ async function fetchRealMatches(){
   }
   liveMatches = tempLive;
   upcomingMatches = tempUp;
-  // إذا لم يكن هناك مباريات اليوم، افتح تبويب القادمة تلقائياً
-  if(liveMatches.length === 0 && upcomingMatches.length > 0 && currentTab === 'live'){
-    currentTab = 'up';
-  }
+  if(liveMatches.length === 0 && upcomingMatches.length > 0 && currentTab === 'live'){ currentTab = 'up'; }
   render();
 }
 
 function render(){
   var list = document.getElementById('m-list');
   list.innerHTML = '';
-
   var switchRow = makeEl('div', 'cat-tabs');
   switchRow.style.marginBottom = '12px';
 
@@ -248,7 +229,7 @@ function render(){
 
   var arr = (currentTab === 'live') ? liveMatches : upcomingMatches;
   if(arr.length === 0){
-    var empty = makeEl('div', 'card', currentTab === 'live' ? 'لا توجد مباريات مباشرة في هذه اللحظة، اضغط على (المباريات القادمة) بالأعلى.' : 'جاري تحديث جدول المباريات القادمة...');
+    var empty = makeEl('div', 'card', currentTab === 'live' ? 'لا توجد مباريات مباشرة حالياً، اضغط على (المباريات القادمة) بالأعلى.' : 'جاري تحديث جدول المباريات القادمة...');
     empty.style.textAlign = 'center';
     list.appendChild(empty);
     return;
@@ -258,7 +239,7 @@ function render(){
     (function(m){
       var card = makeEl('div', 'card');
       var mTop = makeEl('div', 'm-top');
-      mTop.appendChild(makeEl('span', '', m.isLive ? ('🔴 مباشر: ' + m.time + ' (' + sec + 'ث)') : ('🕒 موعد المباراة: ' + m.time)));
+      mTop.appendChild(makeEl('span', '', m.isLive ? ('🔴 مباشر: ' + m.time + ' (' + sec + 'ث)') : ('🕒 ' + m.time)));
       mTop.appendChild(makeEl('span', '', m.league));
       card.appendChild(mTop);
 
@@ -291,7 +272,6 @@ function render(){
       var catObj = cats.find(function(c){ return c.k === cur; });
       var opts = catObj.opts(m);
       var oddsRow = makeEl('div', 'odds');
-
       for(var k=0; k<opts.length; k++){
         (function(o){
           var pickKey = m.id + '_' + cur + '_' + o[0];
@@ -303,3 +283,16 @@ function render(){
             pts -= 3; localStorage.setItem('uPts', pts); userPicks[pickKey] = true; ui(); render();
             if(tg) tg.sendData(JSON.stringify({action:"pick", match: m.h + " vs " + m.a, choice: o[0]}));
             msg("تم خصم 3 نقاط وتسجيل توقعك: " + m.h + " ضد " + m.a + " (" + o[0] + ")");
+          };
+          oddsRow.appendChild(pBtn);
+        })(opts[k]);
+      }
+      card.appendChild(oddsRow);
+      list.appendChild(card);
+    })(arr[i]);
+  }
+}
+
+setInterval(function(){
+  sec++; if(sec >= 60) sec = 0;
+  document.getElementById('live-clock').innerText = new Date().toLocaleTimeString('ar-EG');
