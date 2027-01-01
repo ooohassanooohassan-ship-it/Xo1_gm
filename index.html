@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>توقعات المباريات</title>
-<script src="https://telegram.org"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
 body{background:#0f172a;color:#fff;padding:10px;font-size:12px}
@@ -38,7 +37,7 @@ select,input{width:100%;padding:8px;border-radius:7px;border:1px solid #475569;b
     <button class="btn b3" onclick="tgl('m-wth')">💸 سحب</button>
   </div>
 </div>
-<div class="bar"><span>🔴 تحديث لحظي كل ثانية</span><span id="clk">00:00:00</span></div>
+<div class="bar"><span>🔴 تحديث لحظي كل ثانية</span><span id="clk">متصل الآن</span></div>
 <div id="lck" class="lck">الحد الأدنى للتوقع <b>3 نقاط</b>. جرب <b>اللفة المجانية</b> أو <b>+ إيداع</b> (10 ج = 6 نقاط).</div>
 
 <div id="m-spn" class="card mod" style="text-align:center">
@@ -72,7 +71,7 @@ select,input{width:100%;padding:8px;border-radius:7px;border:1px solid #475569;b
 <div id="list"></div>
 
 <script>
-var tg=window.Telegram?window.Telegram.WebApp:null;if(tg)tg.expand();
+var tg=window.Telegram?window.Telegram.WebApp:null;if(tg&&tg.expand)tg.expand();
 var pts=parseInt(localStorage.getItem('p')||'0'),cat={},pks={};
 var ms=[
   {id:1,lg:"الدوري الإنجليزي",h:"ليفربول",a:"مانشستر سيتي",sh:1,sa:1,m:64,s:12,cr:7,cd:3,st:18},
