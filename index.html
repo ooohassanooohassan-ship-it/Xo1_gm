@@ -24,7 +24,7 @@ body{background:linear-gradient(rgba(0,0,0,.82),rgba(0,0,0,.9)),url('bg.jpg') ce
 .odds{display:flex;gap:6px}
 .pk{flex:1;background:rgba(255,255,255,.07);border:1px solid #38bdf8;color:#fff;padding:8px 4px;border-radius:9px;cursor:pointer;font-size:11px}
 .pk.sel{background:#0284c7;border-color:#fff;font-weight:700}
-.pk span{display:block;color:#38bdf8;font-weight:700;margin-top:3px}.pk.sel span{color:#fde047}
+.pk span{display:block;color:#38bdf8;font-weight:700;margin-top:3px}
 .lck{text-align:center;background:rgba(239,68,68,.22);border:1px solid #ef4444;padding:8px;border-radius:10px;margin-bottom:10px;font-size:12px}
 .mod{display:none;border:1px solid #10b981}
 .bn-box{background:rgba(245,158,11,.15);border:1px solid #f59e0b;padding:10px;border-radius:10px;margin-top:8px;font-size:12px}
@@ -33,11 +33,12 @@ body{background:linear-gradient(rgba(0,0,0,.82),rgba(0,0,0,.9)),url('bg.jpg') ce
 .cp-btn{background:#f59e0b;color:#000;border:none;padding:4px 8px;border-radius:5px;font-weight:700;cursor:pointer}
 select,input{width:100%;padding:9px;border-radius:8px;border:1px solid #64748b;background:#0f172a;color:#fff;margin:5px 0 8px;font-size:12px}
 .pkg{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.07);padding:9px 11px;border-radius:9px;margin-top:6px;font-size:12px}
-.whl{width:140px;height:140px;border-radius:50%;border:5px solid #f59e0b;background:conic-gradient(#8b5cf6 0% 12.5%,#10b981 12.5% 25%,#ef4444 25% 37.5%,#3b82f6 37.5% 50%,#f59e0b 50% 62.5%,#ec4899 62.5% 75%,#14b8a6 75% 87.5%,#6366f1 87.5% 100%);margin:12px auto;display:flex;align-items:center;justify-content:center;font-weight:700;transition:transform 2.5s ease-out}
+.whl{width:140px;height:140px;border-radius:50%;border:5px solid #f59e0b;background:conic-gradient(#8b5cf6 0% 25%,#10b981 25% 50%,#ef4444 50% 75%,#3b82f6 75% 100%);margin:12px auto;display:flex;align-items:center;justify-content:center;font-weight:700;transition:transform 2.5s ease-out}
 .whl-in{background:rgba(15,23,42,.9);padding:8px 12px;border-radius:40px;font-size:14px}
 </style>
 </head>
 <body>
+
 <div class="hdr">
   <div class="pts">رصيدك: <span id="u-pts">0</span> نقطة</div>
   <div style="display:flex;gap:5px">
@@ -85,54 +86,98 @@ select,input{width:100%;padding:9px;border-radius:8px;border:1px solid #64748b;b
 <div id="m-list"></div>
 
 <script>
-const tg=window.Telegram.WebApp;tg.expand();
-const API_KEY="YOUR_API_KEY_HERE";
-let pts=parseInt(localStorage.getItem('uPts')||'0'),sec=0,activeCat={},matchesData=[
-  {id:1,min:64,h:"الأهلي",a:"الزمالك",sh:1,sa:1,cor:7,crd:3,sht:18,red:0},
-  {id:2,min:32,h:"ريال مدريد",a:"برشلونة",sh:2,sa:0,cor:5,crd:2,sht:14,red:0},
-  {id:3,min:78,h:"ليفربول",a:"مانشستر سيتي",sh:2,sa:2,cor:11,crd:4,sht:25,red:1}
+const tg = window.Telegram ? window.Telegram.WebApp : null;
+if(tg) tg.expand();
+
+let pts = parseInt(localStorage.getItem('uPts') || '0');
+let sec = 0;
+let activeCat = {};
+let matchesData = [
+  {id:1, min:64, h:"الأهلي", a:"الزمالك", sh:1, sa:1, cor:7, crd:3, sht:18, red:0},
+  {id:2, min:32, h:"ريال مدريد", a:"برشلونة", sh:2, sa:0, cor:5, crd:2, sht:14, red:0},
+  {id:3, min:78, h:"ليفربول", a:"مانشستر سيتي", sh:2, sa:2, cor:11, crd:4, sht:25, red:1}
 ];
 
-function ui(){document.getElementById('u-pts').innerText=pts;document.getElementById('lck-msg').style.display=pts<3?'block':'none'}
-function tgl(id){['spn-scr','shp-scr'].forEach(s=>{if(s!==id)document.getElementById(s).style.display='none'});const e=document.getElementById(id);e.style.display=e.style.display==='block'?'none':'block'}
-function cp(t){navigator.clipboard.writeText(t);tg.showAlert("تم النسخ بنجاح!")}
+function msg(t){
+  if(tg && tg.showAlert) tg.showAlert(t);
+  else alert(t);
+}
+
+function ui(){
+  document.getElementById('u-pts').innerText = pts;
+  document.getElementById('lck-msg').style.display = pts < 3 ? 'block' : 'none';
+}
+
+function tgl(id){
+  ['spn-scr','shp-scr'].forEach(function(s){
+    if(s !== id) document.getElementById(s).style.display = 'none';
+  });
+  var e = document.getElementById(id);
+  e.style.display = (e.style.display === 'block') ? 'none' : 'block';
+}
+
+function cp(t){
+  navigator.clipboard.writeText(t);
+  msg("تم النسخ بنجاح!");
+}
 
 function spin(){
-  const lst=localStorage.getItem('lSpn'),now=Date.now();
-  if(lst&&(now-parseInt(lst))<86400000)return tg.showAlert("استخدمت لفتك اليوم! عد غداً أو اشحن عبر بينانس.");
-  const pz=[{l:"حظ أوفر",p:0},{l:"1 نقطة",p:1},{l:"2 نقطة",p:2},{l:"3 نقاط",p:3},{l:"4 نقاط",p:4},{l:"5 نقاط",p:5},{l:"6 نقاط",p:6},{l:"7 نقاط",p:7}];
-  const c=pz[Math.floor(Math.random()*pz.length)],w=document.getElementById('whl'),r=document.getElementById('whl-res'),b=document.getElementById('spn-btn');
-  b.disabled=true;r.innerText="...";w.style.transform="rotate(1440deg)";
-  setTimeout(()=>{
-    localStorage.setItem('lSpn',now);b.disabled=false;w.style.transform="rotate(0deg)";r.innerText=c.l;
-    if(c.p>0){pts+=c.p;localStorage.setItem('uPts',pts);ui();tg.showAlert("مبروك! ربحت "+c.l)}
-    else tg.showAlert("حظ أوفر! يمكنك شحن 6 نقاط بـ 10 ج عبر بينانس.");
-  },2500);
+  var lst = localStorage.getItem('lSpn'), now = Date.now();
+  if(lst && (now - parseInt(lst)) < 86400000){
+    msg("استخدمت لفتك اليوم! عد غداً أو اشحن عبر بينانس.");
+    return;
+  }
+  var pz = [
+    {l:"حظ أوفر",p:0},{l:"1 نقطة",p:1},{l:"2 نقطة",p:2},{l:"3 نقاط",p:3},
+    {l:"4 نقاط",p:4},{l:"5 نقاط",p:5},{l:"6 نقاط",p:6},{l:"7 نقاط",p:7}
+  ];
+  var c = pz[Math.floor(Math.random()*pz.length)];
+  var w = document.getElementById('whl'), r = document.getElementById('whl-res'), b = document.getElementById('spn-btn');
+  b.disabled = true; r.innerText = "..."; w.style.transform = "rotate(1440deg)";
+  setTimeout(function(){
+    localStorage.setItem('lSpn', now); b.disabled = false; w.style.transform = "rotate(0deg)"; r.innerText = c.l;
+    if(c.p > 0){
+      pts += c.p; localStorage.setItem('uPts', pts); ui();
+      msg("مبروك! ربحت " + c.l);
+    } else {
+      msg("حظ أوفر! يمكنك شحن 6 نقاط بـ 10 ج عبر بينانس.");
+    }
+  }, 2500);
 }
 
 function subBn(){
-  const tx=document.getElementById('tx-id').value.trim(),pk=document.getElementById('bn-pkg').value;
-  if(!tx)return tg.showAlert("أدخل رقم العملية أولاً");
-  tg.sendData(JSON.stringify({action:"binance",pkg:pk,tx:tx}));
-  tg.showAlert("تم إرسال طلب ("+pk+") برقم ("+tx+") للمراجعة.");document.getElementById('tx-id').value="";tgl('shp-scr');
+  var tx = document.getElementById('tx-id').value.trim(), pk = document.getElementById('bn-pkg').value;
+  if(!tx){ msg("أدخل رقم العملية أولاً"); return; }
+  if(tg) tg.sendData(JSON.stringify({action:"binance", pkg:pk, tx:tx}));
+  msg("تم إرسال طلب (" + pk + ") برقم (" + tx + ") للمراجعة.");
+  document.getElementById('tx-id').value = "";
+  tgl('shp-scr');
 }
 
-function buySt(p,s){tg.showConfirm("شراء "+p+" نقطة مقابل "+s+" نجمة؟",ok=>{if(ok){pts+=p;localStorage.setItem('uPts',pts);ui();tgl('shp-scr');tg.showAlert("تم شحن "+p+" نقطة!")}})}
+function buySt(p, s){
+  pts += p; localStorage.setItem('uPts', pts); ui(); tgl('shp-scr');
+  msg("تم شحن " + p + " نقطة!");
+}
 
-const cats=[
-  {k:'win',n:'🏆 الفوز',opts:m=>[['فوز '+m.h,'45%'],['تعادل','25%'],['فوز '+m.a,'30%']]},
-  {k:'gol',n:'⚽ الأهداف',opts:()=>[['أكثر من 2.5','52%'],['أقل من 2.5','48%'],['الفريقين يسجلان','60%']]},
-  {k:'cor',n:'🚩 الركنيات',opts:()=>[['أكثر من 8.5','55%'],['أقل من 8.5','45%'],['الأكثر ركنيات 1','50%']]},
-  {k:'crd',n:'🟨 الإنذارات والطرد',opts:()=>[['أكثر من 3.5 إنذار','58%'],['أقل من 3.5 إنذار','42%'],['يوجد طرد 🟥','22%']]},
-  {k:'sht',n:'🎯 التسديدات',opts:()=>[['أكثر من 20.5 تسديدة','54%'],['أقل من 20.5 تسديدة','46%']]}
+var cats = [
+  {k:'win', n:'🏆 الفوز', opts: function(m){ return [['فوز '+m.h,'45%'],['تعادل','25%'],['فوز '+m.a,'30%']]; }},
+  {k:'gol', n:'⚽ الأهداف', opts: function(){ return [['أكثر من 2.5','52%'],['أقل من 2.5','48%'],['الفريقين يسجلان','60%']]; }},
+  {k:'cor', n:'🚩 الركنيات', opts: function(){ return [['أكثر من 8.5','55%'],['أقل من 8.5','45%'],['الأكثر ركنيات 1','50%']]; }},
+  {k:'crd', n:'🟨 الإنذارات والطرد', opts: function(){ return [['أكثر من 3.5 إنذار','58%'],['أقل من 3.5 إنذار','42%'],['يوجد طرد 🟥','22%']]; }},
+  {k:'sht', n:'🎯 التسديدات', opts: function(){ return [['أكثر من 20.5 تسديدة','54%'],['أقل من 20.5 تسديدة','46%']]; }}
 ];
 
-function setCat(mid,k){activeCat[mid]=k;render()}
+function setCat(mid, k){
+  activeCat[mid] = k;
+  render();
+}
 
 function render(){
-  document.getElementById('m-list').innerHTML=matchesData.map(m=>{
-    const cur=activeCat[m.id]||'win',catObj=cats.find(c=>c.k===cur);
-    return '<div class="card">'+
-      '<div class="m-top"><span>🔴 مباشر: '+m.min+'\' ('+sec+'ث)</span><span>تحديث لحظي</span></div>'+
-      '<div class="teams"><span>'+m.h+'</span><span style="color:#fde047;font-size:17px">'+m.sh+' - '+m.sa+'</span><span>'+m.a+'</span></div>'+
-      '<div class="stats-mini"><span>🚩 ركنيات: '+m.cor+'</span><span>🟨 إنذارات: '+m.crd+'</span><span>🟥 طرد: '+m.red+'</span><span>🎯 تسديدات: '+m.sht+'</span></div>'+
+  var html = '';
+  for(var i=0; i<matchesData.length; i++){
+    var m = matchesData[i];
+    var cur = activeCat[m.id] || 'win';
+    var catObj = cats.find(function(c){ return c.k === cur; });
+    var tabsHtml = '';
+    for(var j=0; j<cats.length; j++){
+      var c = cats[j];
