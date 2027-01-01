@@ -1,142 +1,65 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>توقعات المباريات</title>
-<style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
-body{background:#0f172a;color:#fff;padding:10px;font-size:12px}
-.hdr,.bar,.m-top,.tms,.sts,.tabs,.odds,.cpr{display:flex;justify-content:space-between;align-items:center;gap:5px}
-.hdr,.card{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:10px;margin-bottom:10px}
-.pts{background:#f59e0b;color:#000;padding:4px 10px;border-radius:15px;font-weight:700}
-.btn{border:none;padding:6px 8px;border-radius:7px;font-weight:700;color:#fff;cursor:pointer;font-size:11px}
-.b1{background:#8b5cf6}.b2{background:#10b981}.b3{background:#ef4444}.b4{background:#475569;width:100%;margin-top:6px;padding:9px}
-.bar{background:rgba(16,185,129,.15);border:1px solid #10b981;color:#34d399;padding:6px 10px;border-radius:8px;margin-bottom:10px;font-size:11px}
-.lck{background:rgba(239,68,68,.2);border:1px solid #ef4444;padding:8px;border-radius:8px;text-align:center;margin-bottom:10px}
-.tms{font-size:14px;font-weight:700;margin:8px 0}.scr{color:#fde047;font-size:16px}
-.sts{background:#0f172a;padding:5px;border-radius:6px;color:#cbd5e1;font-size:11px;margin-bottom:8px}
-.tabs{overflow-x:auto;padding-bottom:4px;margin-bottom:8px}
-.tb{background:#334155;color:#cbd5e1;border:none;padding:5px 8px;border-radius:6px;white-space:nowrap;cursor:pointer;font-size:11px}
-.tb.act{background:#0284c7;color:#fff;font-weight:700}
-.pk{flex:1;background:#0f172a;border:1px solid #38bdf8;color:#fff;padding:7px 4px;border-radius:8px;text-align:center;cursor:pointer;font-size:11px}
-.pk.sel{background:#0284c7;border-color:#fff;font-weight:700}
-.pk span{display:block;color:#38bdf8;font-weight:700;margin-top:2px}
-.mod{display:none}.cpr{background:#0f172a;padding:6px 8px;border-radius:6px;margin:4px 0 8px;font-family:monospace;color:#fde047}
-select,input{width:100%;padding:8px;border-radius:7px;border:1px solid #475569;background:#0f172a;color:#fff;margin:4px 0 8px}
-.whl{width:120px;height:120px;border-radius:50%;border:4px solid #f59e0b;background:conic-gradient(#8b5cf6 0 25%,#10b981 25% 50%,#ef4444 50% 75%,#3b82f6 75% 100%);margin:10px auto;display:flex;align-items:center;justify-content:center;transition:transform 2s ease-out}
-.whli{background:#0f172a;padding:6px 10px;border-radius:20px;font-weight:700}
-</style>
-</head>
-<body>
-<div class="hdr">
-  <div class="pts">رصيدك: <span id="pts">0</span> نقطة</div>
-  <div>
-    <button class="btn b1" onclick="tgl('m-spn')">🎡 لفة مجانية</button>
-    <button class="btn b2" onclick="tgl('m-dep')">+ إيداع</button>
-    <button class="btn b3" onclick="tgl('m-wth')">💸 سحب</button>
-  </div>
-</div>
-<div class="bar"><span>🔴 تحديث لحظي كل ثانية</span><span id="clk">متصل الآن</span></div>
-<div id="lck" class="lck">الحد الأدنى للتوقع <b>3 نقاط</b>. جرب <b>اللفة المجانية</b> أو <b>+ إيداع</b> (10 ج = 6 نقاط).</div>
+import json
+import asyncio
+from aiogram import Bot, Dispatcher, types, F
+from aiogram.filters import Command
+from aiogram.types import WebAppInfo, ReplyKeyboardMarkup, KeyboardButton
 
-<div id="m-spn" class="card mod" style="text-align:center">
-  <h4>🎡 اللفة المجانية اليومية (1 إلى 7 نقاط)</h4>
-  <div id="whl" class="whl"><div id="wres" class="whli">لف واربح</div></div>
-  <button id="sbtn" class="btn b1" style="width:100%;padding:9px" onclick="spin()">لف العجلة الآن</button>
-  <button class="btn b4" onclick="tgl('m-spn')">إغلاق</button>
-</div>
+# ================= ضع بياناتك هنا بدقة =================
+BOT_TOKEN = "ضع_توكن_البوت_من_BotFather_هنا"
+ADMIN_ID = 123456789  # ضع رقم الـ ID الخاص بحسابك الشخصي هنا (أرقام فقط)
+WEBAPP_URL = "https://ضع-رابط-موقعك-من-جيت-هب-هنا"
+# ========================================================
 
-<div id="m-dep" class="card mod">
-  <h4 style="color:#34d399;text-align:center">💳 الإيداع عبر بينانس (10 ج = 6 نقاط)</h4>
-  <div style="margin-top:6px">معرف بينانس (Pay ID):</div>
-  <div class="cpr"><span>980363315</span><button class="btn" style="background:#f59e0b;color:#000" onclick="cp('980363315')">نسخ</button></div>
-  <div>محفظة USDT (BEP20):</div>
-  <div class="cpr"><span style="overflow:auto">0x06224a4180c3e5bee24ffd571f9fe48974516ac3</span><button class="btn" style="background:#f59e0b;color:#000" onclick="cp('0x06224a4180c3e5bee24ffd571f9fe48974516ac3')">نسخ</button></div>
-  <select id="dpkg"><option>10 ج - 6 نقاط</option><option>25 ج - 16 نقطة</option><option>50 ج - 35 نقطة</option><option>100 ج - 75 نقطة</option></select>
-  <input id="dtx" placeholder="أدخل رقم العملية (Order ID / TxID)">
-  <button class="btn b2" style="width:100%;padding:9px" onclick="dep()">تأكيد الإيداع</button>
-  <button class="btn b4" onclick="tgl('m-dep')">رجوع</button>
-</div>
+bot = Bot(token=BOT_TOKEN)
+dp = Dispatcher()
 
-<div id="m-wth" class="card mod">
-  <h4 style="color:#f87171;text-align:center">💸 سحب الأرباح (الحد الأدنى 30 نقطة)</h4>
-  <select id="wmth"><option>بينانس Pay ID</option><option>محفظة BEP20</option><option>فودافون كاش</option></select>
-  <input id="wpts" type="number" placeholder="عدد النقاط (أقل شيء 30)">
-  <input id="wacc" placeholder="معرف بينانس أو عنوان المحفظة أو الرقم">
-  <button class="btn b3" style="width:100%;padding:9px" onclick="wth()">إرسال طلب السحب</button>
-  <button class="btn b4" onclick="tgl('m-wth')">رجوع</button>
-</div>
+@dp.message(Command("start"))
+async def start_cmd(message: types.Message):
+    keyboard = ReplyKeyboardMarkup(
+        keyboard=[[KeyboardButton(text="⚽ افتح تطبيق التوقعات الآن", web_app=WebAppInfo(url=WEBAPP_URL))]],
+        resize_keyboard=True
+    )
+    await message.answer(
+        "أهلاً بك في بوت توقعات المباريات! 🏆\n\nاضغط على الزر بالأسفل لفتح التطبيق، لف العجلة المجانية، وابدأ التوقع:",
+        reply_markup=keyboard
+    )
 
-<div id="list"></div>
+@dp.message(F.web_app_data)
+async def handle_webapp_data(message: types.Message):
+    data = json.loads(message.web_app_data.data)
+    user = message.from_user
+    user_info = f"👤 المستخدم: {user.full_name} (@{user.username or 'بدون معرف'})\n🆔 ID: `{user.id}`"
 
-<script>
-var tg=window.Telegram?window.Telegram.WebApp:null;if(tg&&tg.expand)tg.expand();
-var pts=parseInt(localStorage.getItem('p')||'0'),cat={},pks={};
-var ms=[
-  {id:1,lg:"الدوري الإنجليزي",h:"ليفربول",a:"مانشستر سيتي",sh:1,sa:1,m:64,s:12,cr:7,cd:3,st:18},
-  {id:2,lg:"الدوري الإسباني",h:"ريال مدريد",a:"برشلونة",sh:2,sa:1,m:78,s:45,cr:9,cd:5,st:24},
-  {id:3,lg:"دوري الأبطال",h:"بايرن ميونخ",a:"باريس سان جيرمان",sh:0,sa:0,m:32,s:10,cr:4,cd:1,st:11}
-];
-var cs=[
-  {k:'w',n:'🏆 الفوز',o:function(m){return[['فوز '+m.h,'45%'],['تعادل','25%'],['فوز '+m.a,'30%']]}},
-  {k:'g',n:'⚽ الأهداف',o:function(){return[['أكثر من 2.5','52%'],['أقل من 2.5','48%'],['الفريقين يسجلان','60%']]}},
-  {k:'c',n:'🚩 الركنيات',o:function(){return[['أكثر من 8.5','55%'],['أقل من 8.5','45%'],['أكثر ركنيات 1','50%']]}},
-  {k:'d',n:'🟨 الإنذارات والطرد',o:function(){return[['أكثر من 3.5 بطاقة','58%'],['أقل من 3.5 بطاقة','42%'],['يوجد طرد 🟥','22%']]}},
-  {k:'s',n:'🎯 التسديدات',o:function(){return[['أكثر من 20.5','54%'],['أقل من 20.5','46%']]}}
-];
-function msg(t){try{if(tg&&tg.showAlert)tg.showAlert(t);else alert(t)}catch(e){alert(t)}}
-function send(d){try{if(tg&&tg.sendData)tg.sendData(JSON.stringify(d))}catch(e){}}
-function cp(t){navigator.clipboard.writeText(t);msg("تم النسخ: "+t)}
-function ui(){document.getElementById('pts').textContent=pts;document.getElementById('lck').style.display=pts<3?'block':'none'}
-function tgl(id){['m-spn','m-dep','m-wth'].forEach(function(x){var e=document.getElementById(x);e.style.display=(x===id&&e.style.display!=='block')?'block':'none'})}
-function spin(){
-  var l=localStorage.getItem('ls'),n=Date.now();
-  if(l&&(n-parseInt(l))<86400000)return msg("استخدمت لفتك اليوم! عد غداً أو اشحن نقاطك.");
-  var pz=[{l:"حظ أوفر",p:0},{l:"1 نقطة",p:1},{l:"2 نقطة",p:2},{l:"3 نقاط",p:3},{l:"4 نقاط",p:4},{l:"5 نقاط",p:5},{l:"6 نقاط",p:6},{l:"7 نقاط",p:7}];
-  var c=pz[Math.floor(Math.random()*pz.length)],w=document.getElementById('whl'),r=document.getElementById('wres'),b=document.getElementById('sbtn');
-  b.disabled=true;r.textContent="...";w.style.transform="rotate(1440deg)";
-  setTimeout(function(){
-    localStorage.setItem('ls',n);b.disabled=false;w.style.transform="rotate(0deg)";r.textContent=c.l;
-    if(c.p>0){pts+=c.p;localStorage.setItem('p',pts);ui();msg("مبروك! ربحت "+c.l)}else msg("حظ أوفر! جرب الإيداع 10 ج = 6 نقاط.")
-  },2000)
-}
-function dep(){
-  var tx=document.getElementById('dtx').value.trim();if(!tx)return msg("أدخل رقم العملية أولاً");
-  send({type:'deposit',pkg:document.getElementById('dpkg').value,tx:tx});msg("تم إرسال طلب الإيداع للمراجعة!");tgl('m-dep')
-}
-function wth(){
-  var wp=parseInt(document.getElementById('wpts').value||'0'),ac=document.getElementById('wacc').value.trim();
-  if(wp<30)return msg("الحد الأدنى للسحب 30 نقطة");if(wp>pts)return msg("رصيدك لا يكفي");if(!ac)return msg("أدخل بيانات السحب");
-  pts-=wp;localStorage.setItem('p',pts);ui();send({type:'withdraw',mth:document.getElementById('wmth').value,pts:wp,acc:ac});msg("تم إرسال طلب السحب!");tgl('m-wth')
-}
-function el(t,c,tx){var e=document.createElement(t);if(c)e.className=c;if(tx!==undefined)e.textContent=tx;return e}
-function draw(){
-  var box=document.getElementById('list');box.innerHTML='';
-  ms.forEach(function(m){
-    var crd=el('div','card'),top=el('div','m-top');
-    top.append(el('span','',m.lg),el('span','','⏱ '+m.m+':'+(m.s<10?'0'+m.s:m.s)));
-    var tms=el('div','tms');tms.append(el('span','',m.h),el('span','scr',m.sh+' - '+m.sa),el('span','',m.a));
-    var sts=el('div','sts');sts.append(el('span','','🚩 '+m.cr),el('span','','🟨 '+m.cd),el('span','','🎯 '+m.st));
-    var ck=cat[m.id]||'w',tbs=el('div','tabs');
-    cs.forEach(function(c){var b=el('button','tb'+(c.k===ck?' act':''),c.n);b.onclick=function(){cat[m.id]=c.k;draw()};tbs.append(b)});
-    var cur=cs.filter(function(c){return c.k===ck})[0],ods=el('div','odds');
-    cur.o(m).forEach(function(o){
-      var k=m.id+'_'+ck,b=el('button','pk'+(pks[k]===o[0]?' sel':''));
-      b.append(document.createTextNode(o[0]),el('span','',o[1]));
-      b.onclick=function(){
-        if(pts<3)return msg("تحتاج 3 نقاط للتوقع!");if(pks[k]===o[0])return;
-        pts-=3;localStorage.setItem('p',pts);ui();pks[k]=o[0];draw();send({type:'bet',m:m.h+'-'+m.a,p:o[0]});msg("تم تسجيل توقعك: "+o[0])
-      };ods.append(b)
-    });
-    crd.append(top,tms,sts,tbs,ods);box.append(crd)
-  })
-}
-setInterval(function(){
-  document.getElementById('clk').textContent=new Date().toLocaleTimeString('ar-EG');
-  ms.forEach(function(m){if(m.m<90){m.s++;if(m.s>=60){m.s=0;m.m++}}});draw()
-},1000);
-ui();draw();
-</script>
-</body>
-</html>
+    if data.get("type") == "deposit":
+        msg = (
+            f"💰 **طلب إيداع جديد!**\n\n{user_info}\n"
+            f"📦 الباقة: {data.get('pkg')}\n"
+            f"🧾 رقم العملية: `{data.get('tx')}`"
+        )
+        await bot.send_message(ADMIN_ID, msg, parse_mode="Markdown")
+        await message.answer("✅ تم استلام طلب الإيداع بنجاح وجاري مراجعته.")
+
+    elif data.get("type") == "withdraw":
+        msg = (
+            f"💸 **طلب سحب أرباح جديد!**\n\n{user_info}\n"
+            f"💳 الطريقة: {data.get('mth')}\n"
+            f"🔢 النقاط: {data.get('pts')} نقطة\n"
+            f"📥 الحساب/الرقم: `{data.get('acc')}`"
+        )
+        await bot.send_message(ADMIN_ID, msg, parse_mode="Markdown")
+        await message.answer("✅ تم إرسال طلب السحب للإدارة بنجاح.")
+
+    elif data.get("type") == "bet":
+        msg = (
+            f"🎯 **توقع جديد!**\n\n{user_info}\n"
+            f"⚽ المباراة: {data.get('m')}\n"
+            f"📌 التوقع: {data.get('p')}"
+        )
+        await bot.send_message(ADMIN_ID, msg, parse_mode="Markdown")
+
+async def main():
+    print("البوت يعمل الآن...")
+    await dp.start_polling(bot)
+
+if __name__ == "__main__":
+    asyncio.run(main())
