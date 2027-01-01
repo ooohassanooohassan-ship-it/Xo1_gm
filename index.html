@@ -13,7 +13,6 @@ body{background:linear-gradient(rgba(0,0,0,.82),rgba(0,0,0,.9)),url('bg.jpg') ce
 .btn{border:none;padding:7px 10px;border-radius:8px;font-weight:700;font-size:12px;cursor:pointer;color:#fff}
 .b-spn{background:#8b5cf6}.b-buy{background:#10b981}.b-gry{background:#475569;width:100%;margin-top:6px;padding:10px}
 .live-bar{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#34d399;background:rgba(16,185,129,.15);padding:6px 10px;border-radius:8px;margin-bottom:10px;border:1px solid rgba(16,185,129,.4)}
-.dot{height:8px;width:8px;background:#ef4444;border-radius:50%;display:inline-block}
 .card{background:rgba(30,41,59,.92);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:12px;margin-bottom:12px}
 .m-top{display:flex;justify-content:space-between;font-size:11px;color:#fde047;margin-bottom:6px}
 .teams{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:15px;margin-bottom:8px}
@@ -39,7 +38,6 @@ select,input{width:100%;padding:9px;border-radius:8px;border:1px solid #64748b;b
 </style>
 </head>
 <body>
-
 <div class="hdr">
   <div class="pts">رصيدك: <span id="u-pts">0</span> نقطة</div>
   <div style="display:flex;gap:5px">
@@ -49,7 +47,7 @@ select,input{width:100%;padding:9px;border-radius:8px;border:1px solid #64748b;b
 </div>
 
 <div class="live-bar">
-  <span><span class="dot"></span> بث وتحديث تلقائي للمباريات</span>
+  <span>🔴 بث وتحديث تلقائي للمباريات</span>
   <span id="live-clock">مباشر</span>
 </div>
 
@@ -85,22 +83,16 @@ select,input{width:100%;padding:9px;border-radius:8px;border:1px solid #64748b;b
 </div>
 
 <div id="m-list"></div>
-
 <script>
 var tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
 if(tg) tg.expand();
-
 var pts = parseInt(localStorage.getItem('uPts') || '0');
-var sec = 0;
-var activeCat = {};
-var userPicks = {};
-
+var sec = 0, activeCat = {}, userPicks = {};
 var matchesData = [
   {id:1, min:64, h:"الأهلي", a:"الزمالك", sh:1, sa:1, cor:7, crd:3, sht:18, red:0},
   {id:2, min:32, h:"ريال مدريد", a:"برشلونة", sh:2, sa:0, cor:5, crd:2, sht:14, red:0},
   {id:3, min:78, h:"ليفربول", a:"مانشستر سيتي", sh:2, sa:2, cor:11, crd:4, sht:25, red:1}
 ];
-
 var cats = [
   {k:'win', n:'🏆 الفوز', opts: function(m){ return [['فوز '+m.h,'45%'],['تعادل','25%'],['فوز '+m.a,'30%']]; }},
   {k:'gol', n:'⚽ الأهداف', opts: function(){ return [['أكثر من 2.5','52%'],['أقل من 2.5','48%'],['الفريقين يسجلان','60%']]; }},
@@ -108,71 +100,110 @@ var cats = [
   {k:'crd', n:'🟨 الإنذارات والطرد', opts: function(){ return [['أكثر من 3.5 إنذار','58%'],['أقل من 3.5 إنذار','42%'],['يوجد طرد 🟥','22%']]; }},
   {k:'sht', n:'🎯 التسديدات', opts: function(){ return [['أكثر من 20.5 تسديدة','54%'],['أقل من 20.5 تسديدة','46%']]; }}
 ];
-
-function msg(t){
-  if(tg && tg.showAlert) tg.showAlert(t);
-  else alert(t);
-}
-
+function msg(t){ if(tg && tg.showAlert) tg.showAlert(t); else alert(t); }
 function ui(){
   document.getElementById('u-pts').innerText = pts;
   document.getElementById('lck-msg').style.display = pts < 3 ? 'block' : 'none';
 }
-
 function tgl(id){
-  var ids = ['spn-scr','shp-scr'];
-  for(var i=0; i<ids.length; i++){
-    if(ids[i] !== id) document.getElementById(ids[i]).style.display = 'none';
-  }
+  ['spn-scr','shp-scr'].forEach(function(s){ if(s !== id) document.getElementById(s).style.display = 'none'; });
   var e = document.getElementById(id);
   e.style.display = (e.style.display === 'block') ? 'none' : 'block';
 }
-
 document.getElementById('open-spin').onclick = function(){ tgl('spn-scr'); };
 document.getElementById('close-spin').onclick = function(){ tgl('spn-scr'); };
 document.getElementById('open-shop').onclick = function(){ tgl('shp-scr'); };
 document.getElementById('close-shop').onclick = function(){ tgl('shp-scr'); };
-
-document.getElementById('cp-id').onclick = function(){
-  navigator.clipboard.writeText('980363315');
-  msg("تم نسخ معرف بينانس: 980363315");
-};
-
-document.getElementById('cp-wal').onclick = function(){
-  navigator.clipboard.writeText('0x06224a4180c3e5bee24ffd571f9fe48974516ac3');
-  msg("تم نسخ عنوان محفظة BEP20 بنجاح!");
-};
-
+document.getElementById('cp-id').onclick = function(){ navigator.clipboard.writeText('980363315'); msg("تم نسخ معرف بينانس: 980363315"); };
+document.getElementById('cp-wal').onclick = function(){ navigator.clipboard.writeText('0x06224a4180c3e5bee24ffd571f9fe48974516ac3'); msg("تم نسخ عنوان محفظة BEP20 بنجاح!"); };
 document.getElementById('spn-btn').onclick = function(){
   var lst = localStorage.getItem('lSpn'), now = Date.now();
-  if(lst && (now - parseInt(lst)) < 86400000){
-    msg("استخدمت لفتك اليوم! عد غداً أو اشحن عبر بينانس.");
-    return;
-  }
-  var pz = [
-    {l:"حظ أوفر",p:0},{l:"1 نقطة",p:1},{l:"2 نقطة",p:2},{l:"3 نقاط",p:3},
-    {l:"4 نقاط",p:4},{l:"5 نقاط",p:5},{l:"6 نقاط",p:6},{l:"7 نقاط",p:7}
-  ];
+  if(lst && (now - parseInt(lst)) < 86400000){ msg("استخدمت لفتك اليوم! عد غداً أو اشحن عبر بينانس."); return; }
+  var pz = [{l:"حظ أوفر",p:0},{l:"1 نقطة",p:1},{l:"2 نقطة",p:2},{l:"3 نقاط",p:3},{l:"4 نقاط",p:4},{l:"5 نقاط",p:5},{l:"6 نقاط",p:6},{l:"7 نقاط",p:7}];
   var c = pz[Math.floor(Math.random()*pz.length)];
   var w = document.getElementById('whl'), r = document.getElementById('whl-res'), b = document.getElementById('spn-btn');
   b.disabled = true; r.innerText = "..."; w.style.transform = "rotate(1440deg)";
   setTimeout(function(){
     localStorage.setItem('lSpn', now); b.disabled = false; w.style.transform = "rotate(0deg)"; r.innerText = c.l;
-    if(c.p > 0){
-      pts += c.p; localStorage.setItem('uPts', pts); ui();
-      msg("مبروك! ربحت " + c.l);
-    } else {
-      msg("حظ أوفر! يمكنك شحن 6 نقاط بـ 10 ج عبر بينانس.");
-    }
+    if(c.p > 0){ pts += c.p; localStorage.setItem('uPts', pts); ui(); msg("مبروك! ربحت " + c.l); }
+    else { msg("حظ أوفر! يمكنك شحن 6 نقاط بـ 10 ج عبر بينانس."); }
   }, 2500);
 };
-
 document.getElementById('sub-bn').onclick = function(){
   var tx = document.getElementById('tx-id').value.trim(), pk = document.getElementById('bn-pkg').value;
   if(!tx){ msg("أدخل رقم العملية أولاً"); return; }
   if(tg) tg.sendData(JSON.stringify({action:"binance", pkg:pk, tx:tx}));
   msg("تم إرسال طلب (" + pk + ") برقم (" + tx + ") للمراجعة.");
-  document.getElementById('tx-id').value = "";
-  tgl('shp-scr');
+  document.getElementById('tx-id').value = ""; tgl('shp-scr');
 };
-
+document.getElementById('st-6').onclick = function(){ pts += 6; localStorage.setItem('uPts', pts); ui(); tgl('shp-scr'); msg("تم شحن 6 نقاط!"); };
+document.getElementById('st-20').onclick = function(){ pts += 20; localStorage.setItem('uPts', pts); ui(); tgl('shp-scr'); msg("تم شحن 20 نقطة!"); };
+function makeEl(tag, cls, txt){
+  var el = document.createElement(tag);
+  if(cls) el.className = cls;
+  if(txt !== undefined) el.innerText = txt;
+  return el;
+}
+function render(){
+  var list = document.getElementById('m-list');
+  list.innerHTML = '';
+  for(var i=0; i<matchesData.length; i++){
+    (function(m){
+      var card = makeEl('div', 'card');
+      var mTop = makeEl('div', 'm-top');
+      mTop.appendChild(makeEl('span', '', '🔴 مباشر: ' + m.min + "' (" + sec + 'ث)'));
+      mTop.appendChild(makeEl('span', '', 'تحديث لحظي'));
+      card.appendChild(mTop);
+      var teams = makeEl('div', 'teams');
+      teams.appendChild(makeEl('span', '', m.h));
+      teams.appendChild(makeEl('span', 'score', m.sh + ' - ' + m.sa));
+      teams.appendChild(makeEl('span', '', m.a));
+      card.appendChild(teams);
+      var stats = makeEl('div', 'stats-mini');
+      stats.appendChild(makeEl('span', '', '🚩 ركنيات: ' + m.cor));
+      stats.appendChild(makeEl('span', '', '🟨 إنذارات: ' + m.crd));
+      stats.appendChild(makeEl('span', '', '🟥 طرد: ' + m.red));
+      stats.appendChild(makeEl('span', '', '🎯 تسديدات: ' + m.sht));
+      card.appendChild(stats);
+      var cur = activeCat[m.id] || 'win';
+      var tabs = makeEl('div', 'cat-tabs');
+      for(var j=0; j<cats.length; j++){
+        (function(c){
+          var tBtn = makeEl('button', 'ctab' + (cur === c.k ? ' act' : ''), c.n);
+          tBtn.onclick = function(){ activeCat[m.id] = c.k; render(); };
+          tabs.appendChild(tBtn);
+        })(cats[j]);
+      }
+      card.appendChild(tabs);
+      var catObj = cats.find(function(c){ return c.k === cur; });
+      var opts = catObj.opts(m);
+      var oddsRow = makeEl('div', 'odds');
+      for(var k=0; k<opts.length; k++){
+        (function(o){
+          var pickKey = m.id + '_' + cur + '_' + o[0];
+          var pBtn = makeEl('button', 'pk' + (userPicks[pickKey] ? ' sel' : ''));
+          pBtn.appendChild(document.createTextNode(o[0]));
+          pBtn.appendChild(makeEl('span', 'pk-odd', o[1]));
+          pBtn.onclick = function(){
+            if(pts < 3){ msg("رصيدك أقل من 3 نقاط! استخدم اللفة المجانية أو اشحن عبر بينانس."); tgl('spn-scr'); return; }
+            pts -= 3; localStorage.setItem('uPts', pts); userPicks[pickKey] = true; ui(); render();
+            msg("تم خصم 3 نقاط وتسجيل توقعك: " + m.h + " ضد " + m.a + " (" + o[0] + ")");
+          };
+          oddsRow.appendChild(pBtn);
+        })(opts[k]);
+      }
+      card.appendChild(oddsRow);
+      list.appendChild(card);
+    })(matchesData[i]);
+  }
+}
+setInterval(function(){
+  sec++;
+  if(sec >= 60){ sec = 0; for(var i=0; i<matchesData.length; i++){ if(matchesData[i].min < 90) matchesData[i].min++; } }
+  document.getElementById('live-clock').innerText = new Date().toLocaleTimeString('ar-EG');
+  render();
+}, 1000);
+ui(); render();
+</script>
+</body>
+</html>
